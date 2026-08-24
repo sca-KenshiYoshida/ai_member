@@ -1,0 +1,8 @@
+# Employee-specific Codex runtime state and credentials.
+employees/*/.codex/*
+!employees/*/.codex/AGENTS.md
+!employees/*/.codex/config.toml
+
+# Local Codex diagnostics and transient files.
+.codex-log/
+**/.codex-log/

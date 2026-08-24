@@ -1,0 +1,59 @@
+#!/bin/sh
+set -eu
+
+usage() {
+  echo "Usage: $0 <employee> <project-directory> [codex options or prompt]" >&2
+  echo "       $0 <employee> --login" >&2
+  exit 2
+}
+
+[ "$#" -ge 2 ] || usage
+
+employee_name=$1
+project_arg=$2
+shift 2
+
+case "$employee_name" in
+  mika-nishimura|sota-fujimoto|aya-morita|rina-tachibana|haru-tanaka|mei-kobayashi|kaito-nakamura|ren-ishida|yui-hayashi|satoko-kuroda|toma-aoki|nana-yoshioka|ema-amamiya)
+    ;;
+  *)
+    echo "Unknown employee: $employee_name" >&2
+    exit 2
+    ;;
+esac
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+company_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
+employee_codex_home="$company_root/employees/$employee_name/.codex"
+
+if [ ! -s "$employee_codex_home/AGENTS.md" ]; then
+  echo "Employee profile is missing: $employee_codex_home/AGENTS.md" >&2
+  exit 1
+fi
+
+export CODEX_HOME="$employee_codex_home"
+
+if [ "$project_arg" = "--login" ]; then
+  exec codex login "$@"
+fi
+
+case "$project_arg" in
+  /*) project_candidate=$project_arg ;;
+  *) project_candidate="$company_root/$project_arg" ;;
+esac
+
+if [ ! -d "$project_candidate" ]; then
+  echo "Project directory does not exist: $project_candidate" >&2
+  exit 2
+fi
+
+project_dir=$(CDPATH= cd -- "$project_candidate" && pwd -P)
+case "$project_dir" in
+  "$company_root"|"$company_root"/*) ;;
+  *)
+    echo "Project must be inside the Serendica repository: $company_root" >&2
+    exit 2
+    ;;
+esac
+
+exec codex --cd "$project_dir" "$@"
